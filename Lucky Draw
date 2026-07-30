@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>กิจกรรมจับฉลากลุ้นโชค - ช่างกลปทุมวัน</title>
+<style>
+/* Base Styles */
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* App Viewport */
+.app-viewport {
+    position: relative;
+    width: 1300px;
+    height: 400px;
+    background: #080808 url('https://img2.pic.in.th/1x_1-1.jpg') no-repeat center center / contain;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.app-viewport::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.content-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 580px; 
+    height: 100%;
+    padding: 12px 10px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+}
+
+/* Header & Machine */
+.header-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.header-box h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: #ffd700;
+    letter-spacing: 1.2px;
+    text-shadow: 0 0 14px rgba(212,175,55,0.95), 0 2px 6px rgba(0,0,0,0.95);
+}
+.header-box .subtitle {
+    color: #f0f0f0;
+    font-size: 13px;
+    line-height: 1.35;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    font-weight: 600;
+}
+
+.machine-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+.label {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffe89c;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px rgba(212,175,55,0.8);
+    margin-top: 6px;
+    margin-bottom: 18px;
+}
+.machine {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.slot {
+    width: 54px;
+    height: 66px;
+    background: rgba(15, 15, 15, 0.85);
+    border: 1.8px solid #d4af37;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 12px #ffd700, 0 0 18px rgba(255,215,0,0.6);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.8), inset 0 0 10px rgba(212,175,55,0.25);
+    backdrop-filter: blur(4px);
+    transition: transform .15s, box-shadow .15s;
+}
+
+.slot.blur {
+    filter: blur(2.5px);
+    transform: scaleY(1.05);
+    box-shadow: 0 0 20px #ffd700;
+}
+
+.slot.stop {
+    animation: stopFlash .35s ease;
+}
+@keyframes stopFlash {
+    0% { transform: scale(1.1); box-shadow: 0 0 25px #ffd700; }
+    100% { transform: scale(1); }
+}
+
+/* Controls */
+.controls-box {
+    width: 100%;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+}
+.buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+}
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .1s;
+}
+button:active { transform: scale(.95); }
+
+#drawButton {
+    flex: 2;
+    background: linear-gradient(135deg, #d4af37, #ffd700);
+    color: #000;
+    box-shadow: 0 0 12px rgba(212,175,55,0.4);
+}
+#drawButton:disabled { opacity: .5; cursor: not-allowed; }
+
+#resetButton {
+    flex: 1;
+    background: rgba(30, 30, 30, 0.85);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+.prize-select {
+    width: 100%;
+    padding: 7px 10px;
+    background: rgba(20, 20, 20, 0.95);
+    color: #ffd700;
+    border: 1.2px solid #d4af37;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    outline: none;
+    cursor: pointer;
+}
+
+.poem-box {
+    width: 100%;
+    color: #ffd700;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+
+/* Popup Overlay & Card */
+.popup-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 99;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.popup-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.popup-card {
+    position: relative;
+    background: radial-gradient(circle, rgba(20,20,20,0.95) 0%, rgba(5,5,5,0.98) 100%), 
+                url('https://img2.pic.in.th/1x_1-1.jpg') no-repeat center center / cover;
+    border: 2px solid #ffd700;
+    border-radius: 16px;
+    padding: 12px 14px;
+    width: 880px;
+    height: 370px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 0 35px rgba(255, 215, 0, 0.35);
+    transform: scale(0.85);
+    transition: transform 0.3s ease;
+    overflow: hidden;
+}
+
+.popup-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.popup-overlay.show .popup-card {
+    transform: scale(1);
+}
+
+.popup-header-group {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+}
+
+.popup-line1 {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+.popup-line2 {
+    color: #ffd700;
+    font-size: 15px;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+}
+
+.popup-body-horizontal {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex: 1;
+    padding: 0 4px;
+}
+
+/* ปรับสมดุลความกว้าง ดึงกลับออกไปครึ่งทาง */
+.img-box {
+    width: 315px; /* ปรับจุดสมดุลระหว่าง 300px กับ 330px */
+    height: 100%;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    position: relative;
+}
+
+/* ฝั่งซ้ายดึงกลับออกไป */
+.img-box-left {
+    justify-content: flex-end;
+    padding-right: 8px;
+}
+
+/* ฝั่งขวาดึงกลับออกไป */
+.img-box-right {
+    justify-content: flex-start;
+    padding-left: 8px;
+}
+
+.popup-side-img {
+    max-width: 100%;
+    max-height: 270px;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+    filter: contrast(1.15) brightness(1.05) drop-shadow(0 0 15px rgba(255, 215, 0, 0.9));
+    mix-blend-mode: darken;
+    transition: transform 0.2s ease;
+}
+
+.popup-side-img:hover {
+    transform: scale(1.03);
+}
+
+.popup-center-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 210px;
+    height: 100%; 
+}
+
+/* ลายน้ำโลโก้กลมตรงกลาง */
+.popup-watermark-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: 320px;
+    max-width: 140%;
+    object-fit: contain;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.popup-line3, 
+.popup-number {
+    position: relative;
+    z-index: 2;
+}
+
+.popup-line3 {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px #000, 0 0 10px #000;
+    margin-bottom: 2px;
+}
+
+.popup-number {
+    font-size: 54px;
+    font-weight: 900;
+    color: #ffd700;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px #ffd700, 0 0 30px rgba(255, 215, 0, 0.8), 0 3px 8px #000;
+    margin: 0;
+    line-height: 1;
+}
+
+.popup-close-btn {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, #d4af37, #ffd700);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 32px;
+    font-size: 13.5px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 2px;
+}
+
+/* History Section */
+.history-section-far {
+    width: 1300px;
+    max-width: 480px;
+    margin-top: 15px;
+}
+
+.history {
+    width: 100%;
+    background: rgba(18, 18, 18, 0.95);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.history-title {
+    color: #ffd700;
+    font-size: 12px;
+    font-weight: bold;
+}
+.clear-history {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.history-list {
+    max-height: 100px;
+    overflow-y: auto;
+}
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.06);
+    padding: 4px 8px;
+    margin-bottom: 4px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+.history-number {
+    color: #ffd700;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="app-viewport">
+    <div class="popup-overlay" id="popupOverlay" onclick="closePopup()">
+        <div class="popup-card" onclick="event.stopPropagation()">
+            <div class="popup-header-group">
+                <div class="popup-line1">ขอแสดงความยินดี</div>
+                <div class="popup-line2" id="popupPrizeTitle">รางวัลที่ ๑ : เหรียญครบรอบ ๙๔ ปี ช่างกลปทุมวัน เนื้อทองคำ</div>
+            </div>
+            <div class="popup-body-horizontal">
+                <div class="img-box img-box-left">
+                    <img src="" alt="Left Image" class="popup-side-img" id="popupImgLeft">
+                </div>
+                <div class="popup-center-content">
+                    <img src="https://img1.pic.in.th/images/946d75163ed77db898.png" alt="Watermark" class="popup-watermark-img">
+                    <div class="popup-line3">หมายเลขผู้โชคดีได้แก่</div>
+                    <div class="popup-number" id="popupNumber">๐๗๖๔</div>
+                </div>
+                <div class="img-box img-box-right">
+                    <img src="" alt="Right Image" class="popup-side-img" id="popupImgRight">
+                </div>
+            </div>
+            <button class="popup-close-btn" onclick="closePopup()">ตกลง</button>
+        </div>
+    </div>
+
+    <div class="content-inner">
+        <div class="header-box">
+            <h1>กิจกรรมจับฉลากลุ้นโชค 🎉</h1>
+            <div class="subtitle">
+                วันเสาร์ ที่ ๑ สิงหาคม พ.ศ. ๒๕๖๙<br>
+                ณ สถาบันเทคโนโลยีปทุมวัน
+            </div>
+        </div>
+        <div class="machine-box">
+            <div class="label">ครบรอบ ๙๔ ปี ช่างกลปทุมวัน</div>
+            <div class="machine">
+                <div class="slot" id="s0">๐</div>
+                <div class="slot" id="s1">๗</div>
+                <div class="slot" id="s2">๖</div>
+                <div class="slot" id="s3">๔</div>
+            </div>
+        </div>
+        <div class="controls-box">
+            <div class="buttons">
+                <button id="drawButton" onclick="startRandom()">🎰 สุ่มเลข</button>
+                <button id="resetButton" onclick="resetMachine()">🔄 รีเซ็ต</button>
+            </div>
+            <select id="prizeSelect" class="prize-select">
+                <option value="1">🏆 รางวัลที่ ๑ : เหรียญเนื้อทองคำ</option>
+                <option value="2">🥈 รางวัลที่ ๒ : เหรียญเนื้อเงินหน้ากากทองคำ</option>
+                <option value="3">🥉 รางวัลที่ ๓ : เหรียญเนื้อนวะหน้ากากทองคำ</option>
+                <option value="4">🎁 รางวัลที่ ๔ : ชุด Combo ของขาย</option>
+            </select>
+        </div>
+        <div class="poem-box">
+            ขอเราจงก้าวไป ขอใจจงคงมั่น<br>
+            ขอให้ปทุมวัน รักกันจนวันชีพวาย
+        </div>
+    </div>
+</div>
+
+<div class="history-section-far">
+    <div class="history">
+        <div class="history-header">
+            <div class="history-title">📜 ประวัติการสุ่ม</div>
+            <button class="clear-history" onclick="clearHistory()">ล้างประวัติ</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+</div>
+
+<script>
+let running = false;
+let history = [];
+let drumInterval = null;
+let drumActive = false;
+const thaiDigits = ['๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'];
+
+function toThaiNumber(num) {
+    return String(num).split('').map(char => {
+        return (char >= '0' && char <= '9') ? thaiDigits[parseInt(char)] : char;
+    }).join('');
+}
+
+function randomThaiDigit(){
+    return thaiDigits[Math.floor(Math.random() * 10)];
+}
+
+let audioContext;
+function initAudio() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioContext.state === 'suspended') {
+        audioContext.resume();
+    }
+}
+
+function playDrumRoll(duration) {
+    initAudio();
+    drumActive = true;
+    let speed = 100;
+    let startTime = Date.now();
+    
+    function hit() {
+        if (!drumActive || (Date.now() - startTime >= duration)) return;
+        let osc = audioContext.createOscillator();
+        let gain = audioContext.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(120 + Math.random() * 40, audioContext.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, audioContext.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + 0.05);
+        
+        let elapsed = Date.now() - startTime;
+        let nextSpeed = Math.max(25, speed - (elapsed / duration) * 75);
+        drumInterval = setTimeout(hit, nextSpeed);
+    }
+    hit();
+}
+
+function stopDrumRoll() {
+    drumActive = false;
+    if (drumInterval) clearTimeout(drumInterval);
+}
+
+function playSlotStopSound(pitchOffset = 0) {
+    initAudio();
+    let osc = audioContext.createOscillator();
+    let gain = audioContext.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(300 + pitchOffset, audioContext.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.12);
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start();
+    osc.stop(audioContext.currentTime + 0.12);
+}
+
+function playFanfare() {
+    initAudio();
+    const notes = [
+        { f: 523.25, d: 0.12 },
+        { f: 659.25, d: 0.12 },
+        { f: 783.99, d: 0.12 },
+        { f: 1046.50, d: 0.5 }
+    ];
+    let now = audioContext.currentTime;
+    notes.forEach((note) => {
+        let osc = audioContext.createOscillator();
+        let gain = audioContext.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = note.f;
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + note.d);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start(now);
+        osc.stop(now + note.d);
+        now += note.d * 0.8;
+    });
+}
+
+function spin(slotId, stopTime, resultDigit){
+    return new Promise(resolve => {
+        const box = document.getElementById(slotId);
+        box.classList.add("blur");
+        const interval = setInterval(() => {
+            box.innerHTML = randomThaiDigit();
+        }, 50);
+        setTimeout(() => {
+            clearInterval(interval);
+            box.innerHTML = thaiDigits[resultDigit];
+            box.classList.remove("blur");
+            box.classList.add("stop");
+            playSlotStopSound(resultDigit * 40);
+            setTimeout(() => box.classList.remove("stop"), 400);
+            resolve();
+        }, stopTime);
+    });
+}
+
+async function startRandom(){
+    if(running) return;
+    running = true;
+    const button = document.getElementById("drawButton");
+    button.disabled = true;
+    const totalSpinTime = 20000;
+    playDrumRoll(totalSpinTime);
+
+    const randomNumber = Math.floor(Math.random() * 2501);
+    const formattedNumber = String(randomNumber).padStart(4, '0');
+    const resultDigits = formattedNumber.split('').map(Number);
+
+    const promises = [
+        spin("s3", 5000,  resultDigits[3]),
+        spin("s2", 10000, resultDigits[2]),
+        spin("s1", 15000, resultDigits[1]),
+        spin("s0", 20000, resultDigits[0])
+    ];
+
+    await Promise.all(promises);
+    stopDrumRoll();
+
+    const finalThaiNumber = resultDigits.map(d => thaiDigits[d]).join("");
+    const selectedPrizeVal = document.getElementById("prizeSelect").value;
+
+    addHistory(finalThaiNumber, selectedPrizeVal);
+    showPopup(finalThaiNumber, selectedPrizeVal);
+
+    running = false;
+    button.disabled = false;
+}
+
+function getPrizeDetails(prizeVal) {
+    switch(prizeVal) {
+        case "1":
+            return {
+                popupText: "รางวัลที่ ๑ : เหรียญครบรอบ ๙๔ ปี ช่างกลปทุมวัน เนื้อทองคำ",
+                historyText: "รางวัลที่ ๑",
+                imgLeft: "https://img1.pic.in.th/images/-3c56f29af8f49de4.png",
+                imgRight: "https://img1.pic.in.th/images/-79fa9104c5858005.png"
+            };
+        case "2":
+            return {
+                popupText: "รางวัลที่ ๒ : เหรียญครบรอบ ๙๔ ปี ช่างกลปทุมวัน เนื้อเงินหน้ากากทองคำ",
+                historyText: "รางวัลที่ ๒",
+                imgLeft: "https://img1.pic.in.th/images/-964d963efc036b71.png",
+                imgRight: "https://img2.pic.in.th/-fb33366a7830ca9c.png"
+            };
+        case "3":
+            return {
+                popupText: "รางวัลที่ ๓ : เหรียญครบรอบ ๙๔ ปี ช่างกลปทุมวัน เนื้อนวะหน้ากากทองคำ",
+                historyText: "รางวัลที่ ๓",
+                imgLeft: "https://img1.pic.in.th/images/-48fd1ee2481eec01.png",
+                imgRight: "https://img1.pic.in.th/images/-9b164d5040a1b86b.png"
+            };
+        case "4":
+            return {
+                popupText: "รางวัลที่ ๔ : ชุด Combo ของขาย ครบรอบ ๙๔ ปี ช่างกลปทุมวัน",
+                historyText: "รางวัลที่ ๔",
+                imgLeft: "https://i.postimg.cc/cJH4jrCT/s-ay.png",
+                imgRight: "https://img2.pic.in.th/0c2421f4ae0203a7b3b44dd1bada3b3b.png"
+            };
+        default:
+            return {
+                popupText: "",
+                historyText: "",
+                imgLeft: "https://i.postimg.cc/cJH4jrCT/s-ay.png",
+                imgRight: "https://img2.pic.in.th/0c2421f4ae0203a7b3b44dd1bada3b3b.png"
+            };
+    }
+}
+
+function showPopup(thaiNumber, prizeVal){
+    const prizeInfo = getPrizeDetails(prizeVal);
+    document.getElementById("popupPrizeTitle").innerHTML = prizeInfo.popupText;
+    document.getElementById("popupNumber").innerHTML = thaiNumber;
+    document.getElementById("popupImgLeft").src = prizeInfo.imgLeft;
+    document.getElementById("popupImgRight").src = prizeInfo.imgRight;
+    document.getElementById("popupOverlay").classList.add("show");
+    playFanfare();
+}
+
+function closePopup(){
+    document.getElementById("popupOverlay").classList.remove("show");
+}
+
+function addHistory(thaiNumber, prizeVal){
+    const now = new Date();
+    const timeText = now.toLocaleTimeString("th-TH", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+    const thaiTime = toThaiNumber(timeText);
+    const prizeInfo = getPrizeDetails(prizeVal);
+    history.unshift({ number: thaiNumber, time: thaiTime, prizeLabel: prizeInfo.historyText });
+    if(history.length > 50) history = history.slice(0, 50);
+    saveHistory();
+    renderHistory();
+}
+
+function renderHistory(){
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+    history.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+            <div>
+                <span class="history-number">${item.number}</span>
+                <span> (${item.prizeLabel})</span>
+            </div>
+            <div style="color:#888">${item.time}</div>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function saveHistory(){
+    localStorage.setItem("randomDrawHistoryThai", JSON.stringify(history));
+}
+
+function loadHistory(){
+    const savedHistory = localStorage.getItem("randomDrawHistoryThai");
+    if(savedHistory){ try { history = JSON.parse(savedHistory); } catch(e) { history = []; } }
+    renderHistory();
+}
+
+function clearHistory(){
+    if(history.length === 0) return;
+    if(!confirm("ต้องการล้างประวัติทั้งหมดหรือไม่?")) return;
+    history = [];
+    saveHistory();
+    renderHistory();
+}
+
+function resetMachine(){
+    if(running) return;
+    for(let i = 0; i < 4; i++){
+        document.getElementById("s" + i).innerHTML = "๐";
+    }
+}
+
+document.addEventListener("keydown", function(e){
+    if(e.code === "Space"){
+        e.preventDefault();
+        if(!running) startRandom();
+    }
+});
+
+loadHistory();
+</script>
+</body>
+</html>
